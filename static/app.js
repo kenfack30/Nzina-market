@@ -92,8 +92,10 @@ const app = {
       const res = await fetch(`${API}/api/v1/ads/campaigns/active?city=${encodeURIComponent(city || "")}`, {
         headers: this.token ? { Authorization: `Bearer ${this.token}` } : {}
       });
-      const ads = await res.json() || [];
-      ad = ads.length > 0 ? ads[0] : null;
+      if (res.ok) {
+        const ads = await res.json() || [];
+        ad = ads.length > 0 ? ads[0] : null;
+      }
     } catch (e) {
       ad = null;
     }
@@ -128,7 +130,7 @@ const app = {
             <span style="background:#9ca3af;color:#fff;font-size:0.65rem;font-weight:800;padding:2px 7px;border-radius:4px;">Publicité externe</span>
             <button onclick="app.closeAdModal()" style="background:none;border:none;font-size:1.5rem;color:#9ca3af;">✕</button>
           </div>
-          <div style="font-weight:800;font-size:1rem;margin-bottom:0.5rem;">Publicité externe (AdMob)</div>
+          <div style="font-weight:800;font-size:1rem;margin-bottom:0.5rem;">Publicité externe (AdSense)</div>
           <div style="font-size:0.85rem;color:#4b5563;margin-bottom:1rem;">Emplacement réservé pour annonce externe.</div>
           <button onclick="app.closeAdModal()" style="width:100%;padding:0.75rem;background:var(--indigo);color:#fff;border-radius:0.8rem;font-weight:700;">Fermer</button>
         </div>`;
@@ -152,13 +154,6 @@ const app = {
     if (modal) modal.remove();
     this.adModalShown = false;
     this.resetAdTimer();
-  },
-
-  getTimeUntilNextAd() {
-    if (!this.adLastActivity) return 0;
-    const elapsed = Date.now() - this.adLastActivity;
-    const remaining = Math.max(0, this.adTimerMs - elapsed);
-    return Math.ceil(remaining / 60000);
   },
 
   bindAuthEvents() {
@@ -290,8 +285,6 @@ const app = {
     this.currentType = type;
     document.getElementById("tab-physical").classList.toggle("active", type === "physical");
     document.getElementById("tab-digital").classList.toggle("active", type === "digital");
-    document.getElementById("tab-physical").classList.toggle("digital", type === "digital");
-    document.getElementById("tab-digital").classList.toggle("digital", type === "digital");
     this.loadCategories();
     this.loadProducts();
   },
@@ -591,15 +584,15 @@ const app = {
   updateCartBadge() {
     const badge = document.getElementById("cart-badge");
     const countEl = document.getElementById("cart-count");
-    if (!badge) return;
-    if (this.cart.length > 0) {
-      badge.textContent = this.cart.length;
-      badge.classList.remove("hidden");
-      if (countEl) countEl.textContent = this.cart.length;
-    } else {
-      badge.classList.add("hidden");
-      if (countEl) countEl.textContent = "0";
+    if (badge) {
+      if (this.cart.length > 0) {
+        badge.textContent = this.cart.length;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
     }
+    if (countEl) countEl.textContent = this.cart.length;
   },
 
   renderCart() {
@@ -608,23 +601,31 @@ const app = {
     if (!container) return;
     if (this.cart.length === 0) {
       container.innerHTML = '<p class="text-gray-500 text-center py-4">Panier vide</p>';
-      totalEl.textContent = "0 FCFA";
+      if (totalEl) totalEl.textContent = "0 FCFA";
       return;
     }
     container.innerHTML = this.cart.map((item, i) => {
       const firstPhoto = item.photos ? (Array.isArray(item.photos) ? item.photos[0] : (typeof item.photos === "string" && item.photos.startsWith("[") ? JSON.parse(item.photos)[0] : item.photos)) : null;
       const imgSrc = firstPhoto || 'https://via.placeholder.com/60x60';
       return `
-        <div class="cart-item">
-          <img src="${imgSrc}" alt="${this.escapeHtml(item.title)}">
-          <div class="cart-item-info">
-            <div class="cart-item-title">${this.escapeHtml(item.title)}</div>
-            <div class="cart-item-price">${item.price} FCFA</div>
+        <div class="cart-item" style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0;border-bottom:1px solid #e5e7eb;">
+          <img src="${imgSrc}" alt="${this.escapeHtml(item.title)}" style="width:50px;height:50px;object-fit:cover;border-radius:0.5rem;">
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:0.85rem;">${this.escapeHtml(item.title)}</div>
+            <div style="font-size:0.8rem;color:#10b981;font-weight:700;">${item.price} FCFA</div>
           </div>
+          <button onclick="app.removeFromCart(${i})" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;">✕</button>
         </div>`;
     }).join("");
     const total = this.cart.reduce((sum, i) => sum + (i.price || 0), 0);
-    totalEl.textContent = total + " FCFA";
+    if (totalEl) totalEl.textContent = total + " FCFA";
+  },
+
+  removeFromCart(index) {
+    this.cart.splice(index, 1);
+    localStorage.setItem(CART_KEY, JSON.stringify(this.cart));
+    this.updateCartBadge();
+    this.renderCart();
   },
 
   async checkout() {
@@ -747,7 +748,7 @@ const app = {
     const container = document.getElementById("feed-ads");
     if (!container) return;
     try {
-      const res = await fetch(`${API}/api/v1/feed/?city=${encodeURIComponent(this.user.city || "")}`);
+      const res = await fetch(`${API}/api/v1/feed/?city=${encodeURIComponent((this.user && this.user.city) || "")}`);
       if (!res.ok) throw new Error("Erreur feed");
       const data = await res.json();
       container.innerHTML = "";
@@ -763,7 +764,7 @@ const app = {
         `).join("");
       } else if (data.external_ad_slots && data.external_ad_slots.length > 0) {
         container.classList.remove("hidden");
-        container.innerHTML = `<div class="ad-slot">Publicité externe (AdMob) — emplacement réservé</div>`;
+        container.innerHTML = `<div class="ad-slot">Publicité externe — emplacement réservé</div>`;
       } else {
         container.classList.add("hidden");
       }
