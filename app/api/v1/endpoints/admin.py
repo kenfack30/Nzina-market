@@ -5,12 +5,11 @@ from ....core.config import settings
 from ....core.database import get_db
 import sqlite3
 
-router = APIRouter(prefix="/admin", tags=["admin"])
+router = APIRouter(tags=["admin"])
 oauth2_scheme_admin = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
 
 def get_current_admin(token: str = Depends(oauth2_scheme_admin), db: sqlite3.Connection = Depends(get_db)):
-    """Vérifie que l'utilisateur connecté a le rôle 'admin'."""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Identifiants invalides",
