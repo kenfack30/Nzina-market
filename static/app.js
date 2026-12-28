@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = "";
 const API = API_BASE_URL;
 const TOKEN_KEY = "nzina_token";
 const USER_KEY = "nzina_user";
