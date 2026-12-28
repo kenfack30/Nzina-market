@@ -13,9 +13,9 @@ const app = {
   searchQuery: "",
   sellType: "physical",
   adDuration: 1,
-  pendingPhotos: [],        // {file, url} pour aperçu + upload
-  pendingCover: null,       // {file, url} pour couverture numérique
-  adTimerMs: 600000,        // 10 minutes
+  pendingPhotos: [],
+  pendingCover: null,
+  adTimerMs: 600000,
   adTimeoutId: null,
   adLastActivity: null,
   adModalShown: false,
@@ -38,7 +38,6 @@ const app = {
     this.bindCartEvents();
   },
 
-  /* ---------- Auth ---------- */
   showAuthScreen() {
     const tpl = document.getElementById("tpl-auth-screen").content.cloneNode(true);
     document.getElementById("app").innerHTML = "";
@@ -70,7 +69,6 @@ const app = {
     this.startAdTimer();
   },
 
-  /* ---------- Minuteur de publicité (10 min) ---------- */
   startAdTimer() {
     if (this.adTimeoutId) clearTimeout(this.adTimeoutId);
     this.adLastActivity = Date.now();
@@ -87,20 +85,19 @@ const app = {
     if (this.adModalShown) return;
     this.adModalShown = true;
 
-    // Déterminer la ville de l'utilisateur
     const city = (this.user && this.user.city) ? this.user.city : null;
+    let ad = null;
 
     try {
       const res = await fetch(`${API}/api/v1/ads/campaigns/active?city=${encodeURIComponent(city || "")}`, {
         headers: this.token ? { Authorization: `Bearer ${this.token}` } : {}
       });
       const ads = await res.json() || [];
-      const ad = ads.length > 0 ? ads[0] : null;
+      ad = ads.length > 0 ? ads[0] : null;
     } catch (e) {
-      var ad = null;
+      ad = null;
     }
 
-    // Créer le modal de publicité
     const modal = document.createElement("div");
     modal.style.position = "fixed";
     modal.style.top = 0; modal.style.left = 0; modal.style.right = 0; modal.style.bottom = 0;
@@ -161,10 +158,8 @@ const app = {
     if (!this.adLastActivity) return 0;
     const elapsed = Date.now() - this.adLastActivity;
     const remaining = Math.max(0, this.adTimerMs - elapsed);
-    return Math.ceil(remaining / 60000); // en minutes
+    return Math.ceil(remaining / 60000);
   },
-
-  /* ---------- Auth ---------- */
 
   bindAuthEvents() {
     const authForm = document.getElementById("auth-form");
@@ -209,11 +204,14 @@ const app = {
           });
           if (!res.ok) throw new Error(await res.text());
           const data = await res.json();
-          localStorage.setItem(TOKEN_KEY, data.access_token);
-          localStorage.setItem(USER_KEY, JSON.stringify({ id: data.user_id }));
-          this.token = data.access_token;
-          this.user = { id: data.user_id };
+          const token = data.access_token || data.token;
+          if (!token) throw new Error("Token manquant dans la réponse");
+          localStorage.setItem(TOKEN_KEY, token);
+          localStorage.setItem(USER_KEY, JSON.stringify(data.user || { id: data.user_id }));
+          this.token = token;
+          this.user = data.user || { id: data.user_id };
           this.showMainApp();
+          this.toast("Compte créé avec succès !");
         } catch (err) {
           this.toast("Erreur : " + err.message);
         } finally {
@@ -242,11 +240,14 @@ const app = {
           });
           if (!res.ok) throw new Error("Identifiants invalides");
           const data = await res.json();
-          localStorage.setItem(TOKEN_KEY, data.access_token);
+          const token = data.access_token || data.token;
+          if (!token) throw new Error("Token manquant");
+          localStorage.setItem(TOKEN_KEY, token);
           localStorage.setItem(USER_KEY, JSON.stringify(data.user || { id: data.user_id }));
-          this.token = data.access_token;
+          this.token = token;
           this.user = data.user || { id: data.user_id };
           this.showMainApp();
+          this.toast("Connexion réussie !");
         } catch (err) {
           this.toast(err.message);
         } finally {
@@ -257,10 +258,11 @@ const app = {
     }
   },
 
-  /* ---------- Navigation ---------- */
   showTab(tab) {
-    document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
-    document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+    document.querySelectorAll(".tab-content").forEach(el => {
+      el.classList.remove("active");
+      el.classList.add("hidden");
+    });
     const el = document.getElementById("tab-" + tab);
     if (el) {
       el.classList.remove("hidden");
@@ -294,35 +296,33 @@ const app = {
     this.loadProducts();
   },
 
-  /* ---------- Catégories ---------- */
   async loadCategories() {
-    // Remplit le select de catégories selon le type de vente
     const select = document.getElementById("sell-category");
-    if (!select) return;
-    try {
-      const res = await fetch(`${API}/api/v1/products/categories?type=${this.sellType}`, {
-        headers: this.token ? { Authorization: `Bearer ${this.token}` } : {}
-      });
-      const cats = await res.json() || [];
-      select.innerHTML = '<option value="">Choisir une catégorie</option>' +
-        cats.map(c => `<option value="${c.id}">${this.escapeHtml(c.name)}</option>`).join("");
-    } catch (e) {
-      select.innerHTML = '<option value="">Erreur chargement catégories</option>';
+    if (select) {
+      try {
+        const res = await fetch(`${API}/api/v1/products/categories?type=${this.sellType}`, {
+          headers: this.token ? { Authorization: `Bearer ${this.token}` } : {}
+        });
+        const cats = await res.json() || [];
+        select.innerHTML = '<option value="">Choisir une catégorie</option>' +
+          cats.map(c => `<option value="${c.id}">${this.escapeHtml(c.name)}</option>`).join("");
+      } catch (e) {
+        select.innerHTML = '<option value="">Erreur chargement catégories</option>';
+      }
     }
 
-    // Puces de catégories pour le filtre d'accueil
     const container = document.getElementById("category-pills");
     if (!container) return;
     const cats = this.currentType === "physical"
       ? ["Toutes", "Électronique", "Mode", "Maison", "Alimentation", "Autres"]
       : ["Toutes", "E-books", "Formations", "Templates", "Logiciels"];
     container.innerHTML = cats.map(c => `
-      <button class="category-pill ${c === "Toutes" ? "active" : ""}" onclick="app.setCategory('${c === "Toutes" ? null : c}')">${this.escapeHtml(c)}</button>
+      <button class="category-pill ${c === "Toutes" ? "active" : ""}" onclick="app.setCategory('${c === "Toutes" ? "" : c}')">${this.escapeHtml(c)}</button>
     `).join("");
   },
 
   setCategory(cat) {
-    this.currentCategory = cat;
+    this.currentCategory = cat || null;
     document.querySelectorAll(".category-pill").forEach(el => {
       el.classList.toggle("active", el.textContent === (cat || "Toutes"));
     });
@@ -338,7 +338,6 @@ const app = {
     this.loadProducts();
   },
 
-  /* ---------- Photos / prévisualisation ---------- */
   setupPhotoPreviews() {
     const photoInput = document.getElementById("sell-photos");
     if (photoInput) {
@@ -409,7 +408,6 @@ const app = {
     return data.url;
   },
 
-  /* ---------- Produits ---------- */
   async loadProducts() {
     const grid = document.getElementById("product-grid");
     const empty = document.getElementById("empty-state");
@@ -486,6 +484,8 @@ const app = {
     document.getElementById("sell-tab-digital").classList.toggle("active", type === "digital");
     document.getElementById("sell-fields-physical").classList.toggle("hidden", type !== "physical");
     document.getElementById("sell-fields-digital").classList.toggle("hidden", type !== "digital");
+    document.getElementById("sell-digital-file-group").style.display = type === "digital" ? "block" : "none";
+    document.getElementById("sell-digital-cover-group").style.display = type === "digital" ? "block" : "none";
     this.loadCategories();
   },
 
@@ -503,7 +503,6 @@ const app = {
     const endpoint = this.sellType === "physical" ? "/api/v1/products/physical" : "/api/v1/products/digital";
 
     try {
-      // 1. Uploader les photos physiques
       let photoUrls = [];
       if (this.sellType === "physical" && this.pendingPhotos.length > 0) {
         for (const p of this.pendingPhotos) {
@@ -512,7 +511,6 @@ const app = {
         }
       }
 
-      // 2. Uploader la couverture numérique
       let coverUrl = null;
       if (this.sellType === "digital" && this.pendingCover) {
         coverUrl = await this.uploadFile(this.pendingCover.file);
@@ -532,7 +530,7 @@ const app = {
         body.shipping_city = document.getElementById("sell-city").value;
       } else {
         body.file_size = parseInt(document.getElementById("sell-file-size").value) || 0;
-        body.file_path = coverUrl; // pour le numérique, on stocke l'URL de la couverture comme fichier
+        body.file_path = coverUrl;
       }
 
       const res = await fetch(`${API}${endpoint}`, {
@@ -558,7 +556,6 @@ const app = {
     }
   },
 
-  /* ---------- Panier ---------- */
   bindCartEvents() {
     const cartBtn = document.getElementById("cart-btn");
     const closeCart = document.getElementById("close-cart");
@@ -667,7 +664,7 @@ const app = {
 
       const simRes = await fetch(`${API}/api/v1/payments/simulate?order_id=${data.order_number}`, {
         method: "POST",
-        headers: { "Authorization": `Bearer ${this.token}` }
+        headers: { Authorization: `Bearer ${this.token}` }
       });
       if (!simRes.ok) throw new Error("Échec simulation paiement");
 
@@ -683,7 +680,6 @@ const app = {
     }
   },
 
-  /* ---------- Profil ---------- */
   refreshProfileUI() {
     if (!this.user) return;
     document.getElementById("profile-name").textContent = this.user.full_name || "Utilisateur";
@@ -737,7 +733,7 @@ const app = {
         body: JSON.stringify({ duration_months: 1 })
       });
       if (!res.ok) throw new Error(await res.text());
-      const data = await res.json();
+      await res.json();
       this.toast("Abonnement activé ! Vous êtes Vendeur Vérifié.");
       this.user.is_verified_seller = 1;
       this.refreshProfileUI();
@@ -747,7 +743,6 @@ const app = {
     }
   },
 
-  /* ---------- Nzina Ads ---------- */
   async loadFeedAds() {
     const container = document.getElementById("feed-ads");
     if (!container) return;
@@ -772,9 +767,7 @@ const app = {
       } else {
         container.classList.add("hidden");
       }
-    } catch (err) {
-      // silencieux
-    }
+    } catch (err) {}
   },
 
   async trackAd(adId) {
@@ -845,7 +838,6 @@ const app = {
     }
   },
 
-  /* ---------- Divers ---------- */
   logout() {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
@@ -858,6 +850,10 @@ const app = {
 
   toast(msg) {
     const el = document.getElementById("toast");
+    if (!el) {
+      console.log("[TOAST]", msg);
+      return;
+    }
     el.textContent = msg;
     el.style.display = "block";
     setTimeout(() => { el.style.display = "none"; }, 3000);

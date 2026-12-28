@@ -12,6 +12,9 @@
 <body>
   <div id="app"></div>
 
+  <!-- Toast global, toujours présent -->
+  <div id="toast" class="toast" style="display:none;">Message</div>
+
   <!-- ============ ÉCRAN AUTH ============ -->
   <template id="tpl-auth-screen">
     <div class="auth-screen">
@@ -61,7 +64,6 @@
 
   <!-- ============ APP PRINCIPALE ============ -->
   <template id="tpl-main-app">
-    <!-- Header collant -->
     <header class="top-bar">
       <div class="logo" onclick="app.goHome()">Nzina.</div>
       <div class="top-bar-center">
@@ -75,7 +77,6 @@
       </div>
     </header>
 
-    <!-- Nav bar mobile (5 onglets) -->
     <nav class="nav-bar">
       <div class="nav-item active" onclick="app.showTab('home')" id="nav-home">
         <div class="nav-icon">🏠</div><div>Accueil</div>
@@ -94,17 +95,13 @@
       </div>
     </nav>
 
-    <!-- ===== Onglet Accueil (catalogues + pubs) ===== -->
     <section id="tab-home" class="tab-content active">
       <div class="tab-selector">
         <button class="tab-btn active" id="tab-physical" onclick="app.setType('physical')">🛍️ Produits Physiques</button>
         <button class="tab-btn" id="tab-digital" onclick="app.setType('digital')">💻 Produits Numériques</button>
       </div>
       <div class="category-pills" id="category-pills"></div>
-
-      <!-- Publicités Nzina Ads + fallback AdMob -->
       <div id="feed-ads" class="hidden"></div>
-
       <div id="product-grid" class="product-grid"></div>
       <div id="empty-state" class="empty-state hidden">
         <span class="icon">📦</span>
@@ -113,7 +110,6 @@
       </div>
     </section>
 
-    <!-- ===== Onglet Recherche ===== -->
     <section id="tab-search" class="tab-content hidden">
       <div class="profile-section">
         <div class="profile-card">
@@ -135,7 +131,6 @@
       </div>
     </section>
 
-    <!-- ===== Onglet Vendre ===== -->
     <section id="tab-sell" class="tab-content hidden">
       <div class="sell-section">
         <div class="sell-tabs">
@@ -178,18 +173,15 @@
                 <option value="">Chargement des catégories…</option>
               </select>
             </div>
-
             <div class="form-group">
               <label class="form-label">Photos du produit (1 à 5)</label>
               <input type="file" id="sell-photos" class="form-input" accept="image/*" multiple>
               <div id="photo-preview" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.5rem;"></div>
             </div>
-
             <div class="form-group" id="sell-digital-file-group" style="display:none;">
               <label class="form-label">Fichier numérique (max 30 Mo)</label>
               <input type="file" id="sell-digital-file" class="form-input" accept=".pdf,.zip,.mp4,.epub">
             </div>
-
             <div class="form-group" id="sell-digital-cover-group" style="display:none;">
               <label class="form-label">Couverture du produit numérique (image)</label>
               <input type="file" id="sell-digital-cover" class="form-input" accept="image/*">
@@ -201,7 +193,6 @@
       </div>
     </section>
 
-    <!-- ===== Onglet Profil ===== -->
     <section id="tab-profile" class="tab-content hidden">
       <div class="profile-section">
         <div class="profile-card">
@@ -228,7 +219,6 @@
       </div>
     </section>
 
-    <!-- ===== Écran Nzina Ads (création campagne) ===== -->
     <section id="tab-ads" class="tab-content hidden">
       <div class="sell-section">
         <div class="profile-card">
@@ -269,7 +259,6 @@
       </div>
     </section>
 
-    <!-- Panier latéral -->
     <div id="cart-overlay" class="cart-overlay" onclick="app.toggleCart()"></div>
     <aside class="cart-sidebar" id="cart-sidebar">
       <div class="cart-header">
@@ -284,9 +273,6 @@
         <button class="btn-checkout" onclick="app.checkout()">Passer la commande</button>
       </div>
     </aside>
-
-    <div id="toast" class="toast">Message</div>
-
   </template>
 
   <script src="/static/app.js"></script>
