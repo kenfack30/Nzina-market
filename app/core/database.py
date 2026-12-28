@@ -1,4 +1,5 @@
 import sqlite3
+import bcrypt
 from .config import settings
 
 def get_db():
@@ -98,6 +99,15 @@ def init_db():
             "INSERT INTO categories (name, type) VALUES (?, ?)",
             default_cats
         )
+
+    # Seed admin par défaut si aucun admin n'existe
+    cursor.execute("SELECT id FROM users WHERE email = 'jsongtama@gmail.com'")
+    if cursor.fetchone() is None:
+        hashed_pw = bcrypt.hashpw("NzinaAdmin!2026".encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+        cursor.execute('''
+            INSERT INTO users (full_name, email, phone, city, role, is_verified_seller, password_hash, created_at)
+            VALUES (?, ?, ?, ?, 'admin', 1, ?, datetime('now'))
+        ''', ("Jason Admin", "jsongtama@gmail.com", "697291331", "Douala", hashed_pw))
 
     # Orders (statuts basiques, sans suivi photo d'expédition)
     cursor.execute('''

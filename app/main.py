@@ -45,3 +45,7 @@ app.include_router(api_router, prefix="/api/v1")
 @app.get("/")
 def root():
     return FileResponse(os.path.join(static_dir, "index.html"))
+
+@app.get("/admin")
+def admin_page():
+    return FileResponse(os.path.join(static_dir, "admin.html"))

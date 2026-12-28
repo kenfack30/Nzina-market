@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from .endpoints import auth, users, products, orders, payments, reviews, ads, feed
+from .endpoints import auth, users, products, orders, payments, reviews, ads, feed, admin
 
 router = APIRouter()
 
@@ -12,3 +12,4 @@ router.include_router(payments.router, prefix="/payments", tags=["payments"])
 router.include_router(reviews.router, prefix="/reviews", tags=["reviews"])
 router.include_router(ads.router, prefix="/ads", tags=["ads"])
 router.include_router(feed.router, prefix="/feed", tags=["feed"])
+router.include_router(admin.router, prefix="/admin", tags=["admin"])

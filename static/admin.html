@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nzina Market - Administration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="bg-gray-50">
+
+  <!-- ============ ÉCRAN DE CONNEXION ADMIN ============ -->
+  <div id="admin-login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-500 to-indigo-600 p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-8">
+      <div class="text-center mb-8">
+        <h1 class="text-2xl font-bold text-gray-900 flex items-center justify-center gap-2">
+          <span class="text-emerald-600">Nzina.</span> Admin
+        </h1>
+        <p class="text-gray-600 text-sm mt-2">Connexion administrateur</p>
+      </div>
+      <form id="admin-login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <input type="email" id="admin-email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none" placeholder="jsongtama@gmail.com">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
+          <input type="password" id="admin-password" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none" placeholder="••••••••">
+        </div>
+        <button type="submit" id="admin-login-btn" class="w-full bg-emerald-600 text-white py-2.5 rounded-lg font-bold hover:bg-emerald-700 transition-colors">Se connecter</button>
+        <p id="admin-login-error" class="text-red-600 text-sm text-center hidden"></p>
+      </form>
+      <p class="text-center text-gray-500 text-xs mt-6">
+        Compte par défaut : jsongtama@gmail.com / NzinaAdmin!2026
+      </p>
+    </div>
+  </div>
+
+  <!-- ============ TABLEAU DE BORD ADMIN ============ -->
+  <div id="admin-dashboard-screen" class="hidden">
+    <!-- Sidebar -->
+    <nav class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200">
+      <div class="p-6 border-b border-gray-200">
+        <h2 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+          <span class="text-emerald-600">Nzina.</span> Admin
+        </h2>
+      </div>
+      <div class="p-4 space-y-1">
+        <button onclick="admin.showSection('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-4 py-3 bg-emerald-50 text-emerald-700 rounded-lg font-medium">
+          📊 Tableau de bord
+        </button>
+        <button onclick="admin.showSection('users')" id="nav-users" class="w-full flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg font-medium transition-colors">
+          👥 Utilisateurs
+        </button>
+        <button onclick="admin.showSection('orders')" id="nav-orders" class="w-full flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg font-medium transition-colors">
+          📦 Commandes
+        </button>
+        <button onclick="admin.showSection('campaigns')" id="nav-campaigns" class="w-full flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg font-medium transition-colors">
+          📢 Campagnes Ads
+        </button>
+        <button onclick="admin.showSection('revenue')" id="nav-revenue" class="w-full flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg font-medium transition-colors">
+          💰 Revenus
+        </button>
+        <button onclick="admin.logout()" class="w-full flex items-center gap-3 px-4 py-3 mt-6 text-red-600 hover:bg-red-50 rounded-lg font-medium transition-colors">
+          🚪 Déconnexion
+        </button>
+      </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <div class="ml-64 p-6">
+      <header class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-900" id="page-title">Tableau de bord</h1>
+        <div class="flex items-center gap-3">
+          <span class="text-sm text-gray-600" id="admin-user-info"></span>
+          <button onclick="admin.logout()" class="text-sm text-red-600 hover:underline">Déconnexion</button>
+        </div>
+      </header>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
+          <p class="text-sm text-gray-500">Total utilisateurs</p>
+          <p class="text-2xl font-bold text-gray-900" id="kpi-total-users">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
+          <p class="text-sm text-gray-500">Nouveaux cette semaine</p>
+          <p class="text-2xl font-bold text-emerald-600" id="kpi-new-users-week">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
+          <p class="text-sm text-gray-500">Nouveaux ce mois</p>
+          <p class="text-2xl font-bold text-emerald-600" id="kpi-new-users-month">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
+          <p class="text-sm text-gray-500">Commissions totales</p>
+          <p class="text-2xl font-bold text-gray-900" id="kpi-total-commissions">0 FCFA</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
+          <p class="text-sm text-gray-500">Vendeurs vérifiés</p>
+          <p class="text-2xl font-bold text-indigo-600" id="kpi-verified-sellers">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
+          <p class="text-sm text-gray-500">Revenus abonnements</p>
+          <p class="text-2xl font-bold text-indigo-600" id="kpi-subscription-revenue">0 FCFA</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
+          <p class="text-sm text-gray-500">Revenus Nzina Ads</p>
+          <p class="text-2xl font-bold text-indigo-600" id="kpi-ads-revenue">0 FCFA</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
+          <p class="text-sm text-gray-500">Total revenus</p>
+          <p class="text-2xl font-bold text-emerald-600" id="kpi-grand-total">0 FCFA</p>
+        </div>
+      </div>
+
+      <!-- Sections (une seule visible à la fois) -->
+      <div id="section-dashboard" class="space-y-6">
+        <!-- Commandes par statut -->
+        <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
+          <h3 class="text-lg font-bold text-gray-900 mb-4">Commandes par statut</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="orders-by-status"></div>
+        </div>
+
+        <!-- Graphique commissions 7 jours -->
+        <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
+          <h3 class="text-lg font-bold text-gray-900 mb-4">Commissions des 7 derniers jours</h3>
+          <div class="h-64">
+            <canvas id="commissions-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="section-users" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
+          <h3 class="text-lg font-bold text-gray-900 mb-4">Liste des utilisateurs</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Nom</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Email</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Téléphone</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Ville</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Rôle</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Vendeur vérifié</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Solde</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Note</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Inscrit le</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="section-orders" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
+          <h3 class="text-lg font-bold text-gray-900 mb-4">Toutes les commandes</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Numéro</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Acheteur</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Vendeur</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Montant</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Commission</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Statut</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Paiement</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Date</th>
+                </tr>
+              </thead>
+              <tbody id="orders-table-body" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="section-campaigns" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
+          <h3 class="text-lg font-bold text-gray-900 mb-4">Campagnes Nzina Ads</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Titre</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Annonceur</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Ville cible</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Prix payé</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Durée</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Impressions</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Clics</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 border-b">Actif</th>
+                </tr>
+              </thead>
+              <tbody id="campaigns-table-body" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="section-revenue" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
+          <h3 class="text-lg font-bold text-gray-900 mb-4">Détail des revenus</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <p class="text-sm text-gray-500">Commissions</p>
+              <p class="text-xl font-bold text-gray-900" id="rev-commissions">0 FCFA</p>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <p class="text-sm text-gray-500">Abonnements</p>
+              <p class="text-xl font-bold text-gray-900" id="rev-subscriptions">0 FCFA</p>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <p class="text-sm text-gray-500">Nzina Ads</p>
+              <p class="text-xl font-bold text-gray-900" id="rev-ads">0 FCFA</p>
+            </div>
+            <div class="bg-emerald-50 p-4 rounded-lg col-span-1 md:col-span-3">
+              <p class="text-sm text-emerald-600 font-bold">Total général</p>
+              <p class="text-2xl font-bold text-emerald-900" id="rev-grand-total">0 FCFA</p>
+            </div>
+          </div>
+          <div class="h-64 mt-6">
+            <canvas id="revenue-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const API = "";
+
+    const admin = {
+      token: null,
+      user: null,
+      charts: {},
+
+      init() {
+        const token = localStorage.getItem("admin_token");
+        const user = localStorage.getItem("admin_user");
+        if (token && user) {
+          this.token = token;
+          this.user = JSON.parse(user);
+          this.showDashboard();
+        } else {
+          document.getElementById("admin-login-screen").classList.remove("hidden");
+          document.getElementById("admin-dashboard-screen").classList.add("hidden");
+        }
+
+        this.bindLoginEvents();
+      },
+
+      bindLoginEvents() {
+        const form = document.getElementById("admin-login-form");
+        form.onsubmit = async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById("admin-login-btn");
+          const orig = btn.textContent;
+          btn.textContent = "Connexion…";
+          btn.disabled = true;
+          document.getElementById("admin-login-error").classList.add("hidden");
+
+          try {
+            const res = await fetch(`${API}/api/v1/auth/login`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email: document.getElementById("admin-email").value,
+                password: document.getElementById("admin-password").value
+              })
+            });
+            if (!res.ok) throw new Error("Identifiants invalides");
+            const data = await res.json();
+            if (data.user.role !== "admin") {
+              throw new Error("Accès refusé : compte non administrateur");
+            }
+            localStorage.setItem("admin_token", data.access_token);
+            localStorage.setItem("admin_user", JSON.stringify(data.user));
+            this.token = data.access_token;
+            this.user = data.user;
+            this.showDashboard();
+          } catch (err) {
+            document.getElementById("admin-login-error").textContent = err.message;
+            document.getElementById("admin-login-error").classList.remove("hidden");
+          } finally {
+            btn.textContent = orig;
+            btn.disabled = false;
+          }
+        };
+      },
+
+      showDashboard() {
+        document.getElementById("admin-login-screen").classList.add("hidden");
+        document.getElementById("admin-dashboard-screen").classList.remove("hidden");
+        document.getElementById("page-title").textContent = "Tableau de bord";
+        document.getElementById("admin-user-info").textContent = this.user.full_name + " (" + this.user.email + ")";
+        this.showSection("dashboard");
+        this.loadDashboard();
+      },
+
+      showSection(name) {
+        // Masque toutes les sections
+        document.querySelectorAll("[id^='section-']").forEach(el => el.classList.add("hidden"));
+        // Active la section demandée
+        const el = document.getElementById("section-" + name);
+        if (el) el.classList.remove("hidden");
+        // Met à jour la nav
+        document.querySelectorAll("[id^='nav-']").forEach(n => {
+          n.classList.remove("bg-emerald-50", "text-emerald-700");
+          n.classList.add("text-gray-600");
+        });
+        const navEl = document.getElementById("nav-" + name);
+        if (navEl) {
+          navEl.classList.remove("text-gray-600");
+          navEl.classList.add("bg-emerald-50", "text-emerald-700");
+        }
+        document.getElementById("page-title").textContent = {
+          dashboard: "Tableau de bord",
+          users: "Utilisateurs",
+          orders: "Commandes",
+          campaigns: "Campagnes Nzina Ads",
+          revenue: "Revenus"
+        }[name] || name;
+
+        // Charge les données selon la section
+        if (name === "dashboard") this.loadDashboard();
+        else if (name === "users") this.loadUsers();
+        else if (name === "orders") this.loadOrders();
+        else if (name === "campaigns") this.loadCampaigns();
+        else if (name === "revenue") this.loadRevenue();
+      },
+
+      async apiFetch(path) {
+        const res = await fetch(`${API}/api/v1/admin/${path}`, {
+          headers: { Authorization: "Bearer " + this.token }
+        });
+        if (res.status === 401 || res.status === 403) {
+          this.logout();
+          throw new Error("Session expirée, veuillez vous reconnecter");
+        }
+        if (!res.ok) throw new Error("Erreur API " + res.status);
+        return await res.json();
+      },
+
+      async loadDashboard() {
+        try {
+          const data = await this.apiFetch("dashboard");
+          document.getElementById("kpi-total-users").textContent = data.total_users;
+          document.getElementById("kpi-new-users-week").textContent = data.new_users_week;
+          document.getElementById("kpi-new-users-month").textContent = data.new_users_month;
+          document.getElementById("kpi-total-commissions").textContent = data.total_commissions + " FCFA";
+          document.getElementById("kpi-verified-sellers").textContent = data.verified_sellers_count;
+          document.getElementById("kpi-subscription-revenue").textContent = data.subscription_revenue + " FCFA";
+          document.getElementById("kpi-ads-revenue").textContent = data.ads_revenue + " FCFA";
+          document.getElementById("kpi-grand-total").textContent = (data.total_commissions + data.subscription_revenue + data.ads_revenue) + " FCFA";
+
+          // Commandes par statut
+          const statusEl = document.getElementById("orders-by-status");
+          statusEl.innerHTML = "";
+          for (const [status, count] of Object.entries(data.orders_by_status)) {
+            statusEl.innerHTML += `
+              <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <p class="text-xs text-gray-500 uppercase font-bold">${status}</p>
+                <p class="text-2xl font-bold text-gray-900">${count}</p>
+              </div>`;
+          }
+
+          // Graphique commissions 7 jours
+          this.renderChart("commissions-chart", "bar", {
+            labels: data.last_7_days_commissions.map(d => d.date),
+            datasets: [{
+              label: "Commissions (FCFA)",
+              data: data.last_7_days_commissions.map(d => d.amount),
+              backgroundColor: "#10b981"
+            }]
+          });
+        } catch (err) {
+          alert(err.message);
+        }
+      },
+
+      async loadUsers() {
+        try {
+          const users = await this.apiFetch("users");
+          const tbody = document.getElementById("users-table-body");
+          tbody.innerHTML = users.map(u => `
+            <tr>
+              <td class="px-4 py-3 font-medium">${this.escapeHtml(u.full_name)}</td>
+              <td class="px-4 py-3">${this.escapeHtml(u.email)}</td>
+              <td class="px-4 py-3">${u.phone}</td>
+              <td class="px-4 py-3">${this.escapeHtml(u.city)}</td>
+              <td class="px-4 py-3"><span class="text-xs font-bold ${u.role === 'admin' ? 'text-red-600' : 'text-gray-600'}">${u.role}</span></td>
+              <td class="px-4 py-3">${u.is_verified_seller ? '<span class="text-emerald-600 font-bold">Oui</span>' : '<span class="text-gray-400">Non</span>'}</td>
+              <td class="px-4 py-3">${u.balance} FCFA</td>
+              <td class="px-4 py-3">${(u.average_rating || 0).toFixed(1)}</td>
+              <td class="px-4 py-3 text-gray-600">${u.created_at}</td>
+            </tr>
+          `).join("");
+        } catch (err) {
+          alert(err.message);
+        }
+      },
+
+      async loadOrders() {
+        try {
+          const orders = await this.apiFetch("orders");
+          const tbody = document.getElementById("orders-table-body");
+          tbody.innerHTML = orders.map(o => `
+            <tr>
+              <td class="px-4 py-3 font-medium">${o.order_number}</td>
+              <td class="px-4 py-3">${this.escapeHtml(o.buyer_name || '—')}</td>
+              <td class="px-4 py-3">${this.escapeHtml(o.seller_name || '—')}</td>
+              <td class="px-4 py-3">${o.total_amount} FCFA</td>
+              <td class="px-4 py-3">${o.commission_amount} FCFA</td>
+              <td class="px-4 py-3"><span class="text-xs font-bold px-2 py-1 rounded bg-gray-100 text-gray-700">${o.status}</span></td>
+              <td class="px-4 py-3">${o.payment_status}</td>
+              <td class="px-4 py-3 text-gray-600">${o.created_at}</td>
+            </tr>
+          `).join("");
+        } catch (err) {
+          alert(err.message);
+        }
+      },
+
+      async loadCampaigns() {
+        try {
+          const campaigns = await this.apiFetch("campaigns");
+          const tbody = document.getElementById("campaigns-table-body");
+          tbody.innerHTML = campaigns.map(c => `
+            <tr>
+              <td class="px-4 py-3 font-medium">${this.escapeHtml(c.title)}</td>
+              <td class="px-4 py-3">#${c.advertiser_id}</td>
+              <td class="px-4 py-3">${c.target_city || "Tout le Cameroun"}</td>
+              <td class="px-4 py-3">${c.price_paid} FCFA</td>
+              <td class="px-4 py-3">${c.duration_days}j</td>
+              <td class="px-4 py-3">${c.impressions}</td>
+              <td class="px-4 py-3">${c.clicks}</td>
+              <td class="px-4 py-3">${c.is_active ? '<span class="text-emerald-600 font-bold">Actif</span>' : '<span class="text-gray-400">Inactif</span>'}</td>
+            </tr>
+          `).join("");
+        } catch (err) {
+          alert(err.message);
+        }
+      },
+
+      async loadRevenue() {
+        try {
+          const data = await this.apiFetch("revenue");
+          document.getElementById("rev-commissions").textContent = data.commissions_total + " FCFA";
+          document.getElementById("rev-subscriptions").textContent = data.subscriptions_total + " FCFA";
+          document.getElementById("rev-ads").textContent = data.ads_total + " FCFA";
+          document.getElementById("rev-grand-total").textContent = data.grand_total + " FCFA";
+
+          this.renderChart("revenue-chart", "bar", {
+            labels: data.detail_par_jour.map(d => d.day),
+            datasets: [{
+              label: "Commissions (FCFA)",
+              data: data.detail_par_jour.map(d => d.commissions),
+              backgroundColor: "#10b981"
+            }]
+          });
+        } catch (err) {
+          alert(err.message);
+        }
+      },
+
+      renderChart(canvasId, type, data) {
+        const ctx = document.getElementById(canvasId).getContext("2d");
+        if (this.charts[canvasId]) {
+          this.charts[canvasId].destroy();
+        }
+        this.charts[canvasId] = new Chart(ctx, {
+          type: type,
+          data: data,
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { callback: v => v + " FCFA" } } }
+          }
+        });
+      },
+
+      escapeHtml(text) {
+        if (!text) return "";
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      },
+
+      logout() {
+        localStorage.removeItem("admin_token");
+        localStorage.removeItem("admin_user");
+        this.token = null;
+        this.user = null;
+        document.getElementById("admin-login-screen").classList.remove("hidden");
+        document.getElementById("admin-dashboard-screen").classList.add("hidden");
+        document.getElementById("admin-email").value = "";
+        document.getElementById("admin-password").value = "";
+      }
+    };
+
+    document.addEventListener("DOMContentLoaded", () => admin.init());
+  </script>
+</body>
+</html>
