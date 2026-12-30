@@ -7,12 +7,16 @@ from app.core.config import settings
 
 class PaymentService:
     @staticmethod
-    def initiate_notchpay(amount, email, order_id, description):
+    def initiate_notchpay(amount, email, order_id, description, phone="697291331", name="Client Nzina"):
         reference = str(uuid.uuid4())
         payload = {
-            "amount": amount,
+            "amount": int(amount),
             "currency": "XAF",
-            "customer": {"email": email},
+            "customer": {
+                "name": name,
+                "email": email,
+                "phone": phone
+            },
             "description": description,
             "reference": reference,
             "callback": getattr(settings, "CALLBACK_URL", "https://nzina-market.onrender.com/api/v1/payments/webhook")
@@ -24,9 +28,9 @@ class PaymentService:
         try:
             r = requests.post("https://api.notchpay.co/payments", json=payload, headers=headers, timeout=30)
             data = r.json()
-            auth_url = data.get("authorization_url") or data.get("payment_url")
+            auth_url = data.get("authorization_url")
             if not auth_url:
-                return {"authorization_url": None, "reference": reference, "error": data}
+                return {"authorization_url": None, "reference": reference, "error": data, "status_code": r.status_code}
             return {"authorization_url": auth_url, "reference": reference, "raw": data}
         except Exception as e:
             return {"authorization_url": None, "reference": reference, "error": str(e)}
