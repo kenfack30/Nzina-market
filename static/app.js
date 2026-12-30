@@ -53,7 +53,7 @@ const app = {
     if (this.user) {
       document.getElementById("profile-name").textContent = this.user.full_name || "Utilisateur";
       document.getElementById("profile-role").textContent = this.user.role || "user";
-      document.getElementById("profile-city").textContent = this.user.city || "â€”";
+      document.getElementById("profile-city").textContent = this.user.city || "-";
       document.getElementById("profile-balance").textContent = (this.user.balance || 0) + " FCFA";
       document.getElementById("profile-rating").textContent = (this.user.average_rating || 0).toFixed(1);
       document.getElementById("profile-sales").textContent = this.user.total_sales || 0;
@@ -348,13 +348,13 @@ const app = {
               <div class="product-info">
                 <div class="product-title">${this.escapeHtml(p.title)}</div>
                 <div class="product-price ${this.currentType==='digital'?'digital':''}">${p.price} FCFA</div>
-                <div class="product-meta">${this.escapeHtml(p.seller_name || 'Vendeur')} â€¢ ${p.shipping_city || p.city || ''}</div>
+                <div class="product-meta">${this.escapeHtml(p.seller_name || 'Vendeur')} - ${p.shipping_city || p.city || ''}</div>
                 <div style="margin-top:auto; display:flex; gap:0.25rem;">
-                  <span class="star ${Math.floor((p.seller_rating||0))>=1?'filled':''}">â˜…</span>
-                  <span class="star ${Math.floor((p.seller_rating||0))>=2?'filled':''}">â˜…</span>
-                  <span class="star ${Math.floor((p.seller_rating||0))>=3?'filled':''}">â˜…</span>
-                  <span class="star ${Math.floor((p.seller_rating||0))>=4?'filled':''}">â˜…</span>
-                  <span class="star ${Math.floor((p.seller_rating||0))>=5?'filled':''}">â˜…</span>
+                  <span class="star ${Math.floor((p.seller_rating||0))>=1?'filled':''}">*</span>
+                  <span class="star ${Math.floor((p.seller_rating||0))>=2?'filled':''}">*</span>
+                  <span class="star ${Math.floor((p.seller_rating||0))>=3?'filled':''}">*</span>
+                  <span class="star ${Math.floor((p.seller_rating||0))>=4?'filled':''}">*</span>
+                  <span class="star ${Math.floor((p.seller_rating||0))>=5?'filled':''}">*</span>
                 </div>
                 <button class="add-to-cart" onclick="event.stopPropagation(); app.addToCart(${JSON.stringify(p).replace(/"/g, '&quot;')})">Ajouter</button>
               </div>
@@ -583,7 +583,7 @@ const app = {
     if (!this.user) return;
     document.getElementById("profile-name").textContent = this.user.full_name || "Utilisateur";
     document.getElementById("profile-role").textContent = this.user.role || "user";
-    document.getElementById("profile-city").textContent = this.user.city || "â€”";
+    document.getElementById("profile-city").textContent = this.user.city || "-";
     document.getElementById("profile-balance").textContent = (this.user.balance || 0) + " FCFA";
     document.getElementById("profile-rating").textContent = (this.user.average_rating || 0).toFixed(1);
     document.getElementById("profile-sales").textContent = this.user.total_sales || 0;
@@ -604,8 +604,8 @@ const app = {
       } else {
         el.innerHTML = orders.map(o => `
           <div style="margin-bottom:0.6rem; padding:0.5rem; background:#f9fafb; border-radius:0.6rem;">
-            <div style="font-weight:700; font-size:0.85rem;">${o.order_number} â€” ${o.total_amount} FCFA</div>
-            <div style="font-size:0.78rem; color:var(--gray-600);">Statut: ${o.status} â€¢ ${o.payment_status}</div>
+            <div style="font-weight:700; font-size:0.85rem;">${o.order_number} - ${o.total_amount} FCFA</div>
+            <div style="font-size:0.78rem; color:var(--gray-600);">Statut: ${o.status} - ${o.payment_status}</div>
           </div>
         `).join("");
       }
@@ -616,7 +616,7 @@ const app = {
 
   showSubscribe() {
     if (this.user.is_verified_seller) {
-      this.toast("Vous Ãªtes dejÃ  Vendeur Verifie");
+      this.toast("Vous etes deja Vendeur Verifie");
       return;
     }
     if (confirm("Activer l'abonnement Vendeur Verifie (5 000 FCFA/mois) ?")) {
@@ -633,7 +633,7 @@ const app = {
       });
       if (!res.ok) throw new Error(await res.text());
       await res.json();
-      this.toast("Abonnement active ! Vous Ãªtes Vendeur Verifie.");
+      this.toast("Abonnement active ! Vous etes Vendeur Verifie.");
       this.user.is_verified_seller = 1;
       this.refreshProfileUI();
       this.loadProducts();
@@ -694,7 +694,7 @@ const app = {
         el.innerHTML = campaigns.map(c => `
           <div style="margin-bottom:0.6rem; padding:0.5rem; background:#f9fafb; border-radius:0.6rem;">
             <div style="font-weight:700; font-size:0.85rem;">${this.escapeHtml(c.title)}</div>
-            <div style="font-size:0.78rem; color:var(--gray-600);">${c.price_paid} FCFA â€¢ ${c.duration_days}j â€¢ ${c.target_city || "Tout le Cameroun"} â€¢ Impressions: ${c.impressions} â€¢ Clics: ${c.clicks}</div>
+            <div style="font-size:0.78rem; color:var(--gray-600);">${c.price_paid} FCFA - ${c.duration_days}j - ${c.target_city || "Tout le Cameroun"} - Impressions: ${c.impressions} - Clics: ${c.clicks}</div>
           </div>
         `).join("");
       }
