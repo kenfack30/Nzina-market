@@ -57,7 +57,7 @@ const app = {
       document.getElementById("profile-balance").textContent = (this.user.balance || 0) + " FCFA";
       document.getElementById("profile-rating").textContent = (this.user.average_rating || 0).toFixed(1);
       document.getElementById("profile-sales").textContent = this.user.total_sales || 0;
-      document.getElementById("profile-sub-status").textContent = this.user.is_verified_seller ? "Actif (Vendeur VÃ©rifiÃ©)" : "Inactif";
+      document.getElementById("profile-sub-status").textContent = this.user.is_verified_seller ? "Actif (Vendeur Verifie)" : "Inactif";
       this.loadMyOrders();
       this.loadMyCampaigns();
     }
@@ -89,7 +89,7 @@ const app = {
         e.preventDefault();
         const btn = document.getElementById("auth-submit-btn");
         const orig = btn.textContent;
-        btn.textContent = "Inscription en coursâ€¦";
+        btn.textContent = "Inscription en cours...";
         btn.disabled = true;
 
         try {
@@ -107,13 +107,13 @@ const app = {
           if (!res.ok) throw new Error(await res.text());
           const data = await res.json();
           const token = data.access_token || data.token;
-          if (!token) throw new Error("Token manquant dans la rÃ©ponse");
+          if (!token) throw new Error("Token manquant dans la reponse");
           localStorage.setItem(TOKEN_KEY, token);
           localStorage.setItem(USER_KEY, JSON.stringify(data.user || { id: data.user_id }));
           this.token = token;
           this.user = data.user || { id: data.user_id };
           this.showMainApp();
-          this.toast("Compte crÃ©Ã© avec succÃ¨s !");
+          this.toast("Compte cree avec succes !");
         } catch (err) {
           this.toast("Erreur : " + err.message);
         } finally {
@@ -128,7 +128,7 @@ const app = {
         e.preventDefault();
         const btn = document.getElementById("login-submit-btn");
         const orig = btn.textContent;
-        btn.textContent = "Connexionâ€¦";
+        btn.textContent = "Connexion...";
         btn.disabled = true;
 
         try {
@@ -149,7 +149,7 @@ const app = {
           this.token = token;
           this.user = data.user || { id: data.user_id };
           this.showMainApp();
-          this.toast("Connexion rÃ©ussie !");
+          this.toast("Connexion reussie !");
         } catch (err) {
           this.toast(err.message);
         } finally {
@@ -204,17 +204,17 @@ const app = {
           headers: this.token ? { Authorization: `Bearer ${this.token}` } : {}
         });
         const cats = await res.json() || [];
-        select.innerHTML = '<option value="">Choisir une catÃ©gorie</option>' +
+        select.innerHTML = '<option value="">Choisir une categorie</option>' +
           cats.map(c => `<option value="${c.id}">${this.escapeHtml(c.name)}</option>`).join("");
       } catch (e) {
-        select.innerHTML = '<option value="">Erreur chargement catÃ©gories</option>';
+        select.innerHTML = '<option value="">Erreur chargement categories</option>';
       }
     }
 
     const container = document.getElementById("category-pills");
     if (!container) return;
     const cats = this.currentType === "physical"
-      ? ["Toutes", "Ã‰lectronique", "Mode", "Maison", "Alimentation", "Autres"]
+      ? ["Toutes", "Electronique", "Mode", "Maison", "Alimentation", "Autres"]
       : ["Toutes", "E-books", "Formations", "Templates", "Logiciels"];
     container.innerHTML = cats.map(c => `
       <button class="category-pill ${c === "Toutes" ? "active" : ""}" onclick="app.setCategory('${c === "Toutes" ? "" : c}')">${this.escapeHtml(c)}</button>
@@ -253,7 +253,7 @@ const app = {
           preview.innerHTML += `
             <div class="photo-thumb" style="position:relative;">
               <img src="${url}" style="width:80px;height:80px;object-fit:cover;border-radius:0.6rem;border:1px solid var(--gray-200);">
-              <button type="button" onclick="app.removePhoto(${this.pendingPhotos.length - 1})" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:50%;width:20px;height:20px;font-size:0.7rem;display:flex;align-items:center;justify-content:center;">âœ•</button>
+              <button type="button" onclick="app.removePhoto(${this.pendingPhotos.length - 1})" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:50%;width:20px;height:20px;font-size:0.7rem;display:flex;align-items:center;justify-content:center;">x</button>
             </div>`;
         });
       };
@@ -269,7 +269,7 @@ const app = {
         document.getElementById("digital-cover-preview").innerHTML = `
           <div class="photo-thumb" style="position:relative;">
             <img src="${url}" style="width:80px;height:80px;object-fit:cover;border-radius:0.6rem;border:1px solid var(--gray-200);">
-            <button type="button" onclick="app.removeCover()" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:50%;width:20px;height:20px;font-size:0.7rem;display:flex;align-items:center;justify-content:center;">âœ•</button>
+            <button type="button" onclick="app.removeCover()" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:50%;width:20px;height:20px;font-size:0.7rem;display:flex;align-items:center;justify-content:center;">x</button>
           </div>`;
       };
     }
@@ -283,7 +283,7 @@ const app = {
       preview.innerHTML += `
         <div class="photo-thumb" style="position:relative;">
           <img src="${p.url}" style="width:80px;height:80px;object-fit:cover;border-radius:0.6rem;border:1px solid var(--gray-200);">
-          <button type="button" onclick="app.removePhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:50%;width:20px;height:20px;font-size:0.7rem;display:flex;align-items:center;justify-content:center;">âœ•</button>
+          <button type="button" onclick="app.removePhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:50%;width:20px;height:20px;font-size:0.7rem;display:flex;align-items:center;justify-content:center;">x</button>
         </div>`;
     });
     document.getElementById("sell-photos").value = "";
@@ -303,7 +303,7 @@ const app = {
       headers: { Authorization: `Bearer ${this.token}` },
       body: formData
     });
-    if (!res.ok) throw new Error("Ã‰chec upload image");
+    if (!res.ok) throw new Error("Echec upload image");
     const data = await res.json();
     return data.url;
   },
@@ -312,7 +312,7 @@ const app = {
     const grid = document.getElementById("product-grid");
     const empty = document.getElementById("empty-state");
     if (!grid) return;
-    grid.innerHTML = '<div class="col-span-full text-center py-8 text-gray-500">Chargementâ€¦</div>';
+    grid.innerHTML = '<div class="col-span-full text-center py-8 text-gray-500">Chargement...</div>';
     empty.classList.add("hidden");
 
     try {
@@ -327,7 +327,7 @@ const app = {
       const res = await fetch(`${API}${endpoint}?${params}`, {
         headers: this.token ? { Authorization: `Bearer ${this.token}` } : {}
       });
-      if (!res.ok) throw new Error("Ã‰chec de chargement");
+      if (!res.ok) throw new Error("Echec de chargement");
       const products = await res.json() || [];
 
       grid.innerHTML = "";
@@ -342,8 +342,8 @@ const app = {
             <div class="product-card" onclick="app.openProduct(${p.id})">
               <div class="product-image">
                 <img src="${imgSrc}" alt="${this.escapeHtml(p.title)}">
-                ${p.is_verified_seller ? '<span class="verified-badge">Vendeur VÃ©rifiÃ©</span>' : ''}
-                <span class="product-badge ${this.currentType==='digital'?'digital':''}">${this.currentType === 'digital' ? 'NumÃ©rique' : 'Physique'}</span>
+                ${p.is_verified_seller ? '<span class="verified-badge">Vendeur Verifie</span>' : ''}
+                <span class="product-badge ${this.currentType==='digital'?'digital':''}">${this.currentType === 'digital' ? 'Numerique' : 'Physique'}</span>
               </div>
               <div class="product-info">
                 <div class="product-title">${this.escapeHtml(p.title)}</div>
@@ -393,7 +393,7 @@ const app = {
     e.preventDefault();
     const btn = document.getElementById("sell-submit-btn");
     const orig = btn.textContent;
-    btn.textContent = "Publicationâ€¦";
+    btn.textContent = "Publication...";
     btn.disabled = true;
 
     const category = document.getElementById("sell-category").value;
@@ -440,7 +440,7 @@ const app = {
       });
       if (!res.ok) throw new Error(await res.text());
       await res.json();
-      this.toast("Produit publiÃ© avec succÃ¨s !");
+      this.toast("Produit publie avec succes !");
       document.getElementById("sell-form").reset();
       this.pendingPhotos = [];
       this.pendingCover = null;
@@ -485,7 +485,7 @@ const app = {
     this.cart.push(product);
     localStorage.setItem(CART_KEY, JSON.stringify(this.cart));
     this.updateCartBadge();
-    this.toast("AjoutÃ© au panier");
+    this.toast("Ajoute au panier");
   },
 
   updateCartBadge() {
@@ -521,7 +521,7 @@ const app = {
             <div style="font-weight:700;font-size:0.85rem;">${this.escapeHtml(item.title)}</div>
             <div style="font-size:0.8rem;color:#10b981;font-weight:700;">${item.price} FCFA</div>
           </div>
-          <button onclick="app.removeFromCart(${i})" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;">âœ•</button>
+          <button onclick="app.removeFromCart(${i})" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;">x</button>
         </div>`;
     }).join("");
     const total = this.cart.reduce((sum, i) => sum + (i.price || 0), 0);
@@ -555,7 +555,7 @@ const app = {
           phone: this.user.phone || ""
         })
       });
-      if (!res.ok) throw new Error("Ã‰chec crÃ©ation commande");
+      if (!res.ok) throw new Error("Echec creation commande");
       const data = await res.json();
 
       const payRes = await fetch(`${API}/api/v1/payments/initiate`, {
@@ -569,7 +569,7 @@ const app = {
           callback_url: "https://nzina-market.onrender.com/api/v1/payments/webhook"
         })
       });
-      if (!payRes.ok) throw new Error("Ã‰chec initiation paiement");
+      if (!payRes.ok) throw new Error("Echec initiation paiement");
 
       const paymentData = await payRes.json();
       // Rediriger vers l'URL de paiement Notch Pay
@@ -587,7 +587,7 @@ const app = {
     document.getElementById("profile-balance").textContent = (this.user.balance || 0) + " FCFA";
     document.getElementById("profile-rating").textContent = (this.user.average_rating || 0).toFixed(1);
     document.getElementById("profile-sales").textContent = this.user.total_sales || 0;
-    document.getElementById("profile-sub-status").textContent = this.user.is_verified_seller ? "Actif (Vendeur VÃ©rifiÃ©)" : "Inactif";
+    document.getElementById("profile-sub-status").textContent = this.user.is_verified_seller ? "Actif (Vendeur Verifie)" : "Inactif";
   },
 
   async loadMyOrders() {
@@ -616,10 +616,10 @@ const app = {
 
   showSubscribe() {
     if (this.user.is_verified_seller) {
-      this.toast("Vous Ãªtes dÃ©jÃ  Vendeur VÃ©rifiÃ©");
+      this.toast("Vous Ãªtes dejÃ  Vendeur Verifie");
       return;
     }
-    if (confirm("Activer l'abonnement Vendeur VÃ©rifiÃ© (5 000 FCFA/mois) ?")) {
+    if (confirm("Activer l'abonnement Vendeur Verifie (5 000 FCFA/mois) ?")) {
       this.subscribe();
     }
   },
@@ -633,7 +633,7 @@ const app = {
       });
       if (!res.ok) throw new Error(await res.text());
       await res.json();
-      this.toast("Abonnement activÃ© ! Vous Ãªtes Vendeur VÃ©rifiÃ©.");
+      this.toast("Abonnement active ! Vous Ãªtes Vendeur Verifie.");
       this.user.is_verified_seller = 1;
       this.refreshProfileUI();
       this.loadProducts();
@@ -654,10 +654,10 @@ const app = {
         container.classList.remove("hidden");
         container.innerHTML = data.ads.map(ad => `
           <div class="ad-card" onclick="app.trackAd(${ad.id})">
-            <div class="ad-tag">SponsorisÃ©</div>
+            <div class="ad-tag">Sponsorise</div>
             <div class="ad-title">${this.escapeHtml(ad.title)}</div>
             <div class="ad-desc">${this.escapeHtml(ad.description)}</div>
-            <div class="ad-meta">${ad.target_city ? "CiblÃ©: " + ad.target_city : "Tout le Cameroun"}</div>
+            <div class="ad-meta">${ad.target_city ? "Cible: " + ad.target_city : "Tout le Cameroun"}</div>
           </div>
         `).join("");
       } else if (data.external_ad_slots && data.external_ad_slots.length > 0) {
@@ -676,7 +676,7 @@ const app = {
         headers: { Authorization: `Bearer ${this.token}` }
       });
     } catch (e) {}
-    this.toast("PublicitÃ© cliquÃ©e");
+    this.toast("Publicite cliquee");
   },
 
   async loadMyCampaigns() {
@@ -707,7 +707,7 @@ const app = {
     e.preventDefault();
     const btn = document.getElementById("ad-submit-btn");
     const orig = btn.textContent;
-    btn.textContent = "CrÃ©ationâ€¦";
+    btn.textContent = "Creation...";
     btn.disabled = true;
 
     const body = {
@@ -725,7 +725,7 @@ const app = {
       });
       if (!res.ok) throw new Error(await res.text());
       await res.json();
-      this.toast("Campagne crÃ©Ã©e !");
+      this.toast("Campagne creee !");
       document.getElementById("ads-form").reset();
       this.loadMyCampaigns();
       this.showTab("profile");
